@@ -1,0 +1,21 @@
+{
+  "name": "@opencut/renderer",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser canvas renderer for OpenCut documents. Shared by the editor preview and the headless renderer.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./layout": "./src/layout.ts"
+  },
+  "scripts": {
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opencut/schema": "file:../schema"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.3.14",
+    "typescript": "^7.0.2"
+  }
+}

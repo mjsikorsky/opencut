@@ -1,0 +1,21 @@
+{
+  "name": "@opencut/headless",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Headless renderer: drives the shared canvas renderer in Chromium and encodes with ffmpeg.",
+  "bin": { "opencut-headless": "./src/cli.ts" },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@opencut/renderer": "file:../../packages/renderer",
+    "@opencut/schema": "file:../../packages/schema",
+    "playwright-core": "1.59.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.7.0"
+  }
+}

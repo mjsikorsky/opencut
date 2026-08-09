@@ -21,8 +21,8 @@
 - An Editor API
 - First-class third party plugins (made possible by a plugin-first architecture)
 - Desktop, mobile, and browser from one codebase (Rust core)
-- MCP server (for AI agents)
-- Headless mode (automation, batch rendering)
+- ✅ MCP server (for AI agents) — [docs](docs/mcp.md)
+- ✅ Headless mode (automation, batch rendering) — [docs](docs/headless.md)
 - A scripting tab directly in the editor
 
 You can still find the previous version at [opencut-app/opencut-classic](https://github.com/opencut-app/opencut-classic), which is the one to reach for today. [opencut.app](https://opencut.app) still runs the classic version. The rewrite will live at [new.opencut.app](https://new.opencut.app) until it's ready to take over.
@@ -60,6 +60,35 @@ moon run web:dev       # localhost:5173
 moon run api:dev       # localhost:8787
 moon run desktop:dev   # see apps/desktop/README.md
 ```
+
+## Headless rendering and MCP
+
+A project is a single JSON file. The Rust core owns the format and the
+validation rules; a headless renderer turns it into video with no editor and no
+window; an MCP server puts both in reach of an AI agent.
+
+```sh
+cargo build --release -p opencut-cli
+
+./target/release/opencut init promo.json --template title
+./target/release/opencut render promo.json -o promo.mp4
+```
+
+Rendering needs ffmpeg on `PATH` and Chromium, installed once with
+`moon run headless:install-browser`.
+
+- [docs/document-format.md](docs/document-format.md) — the project file
+- [docs/headless.md](docs/headless.md) — rendering from the command line
+- [docs/mcp.md](docs/mcp.md) — the MCP server and its tools
+
+| Package | What it is |
+| --- | --- |
+| `crates/opencut-core` | The document model, validation, and the generated JSON Schema. |
+| `crates/opencut-cli` | The `opencut` binary: `init`, `info`, `validate`, `probe`, `schema`, `render`. |
+| `packages/schema` | TypeScript types mirroring the Rust model, with a drift-guard test. |
+| `packages/renderer` | Framework-agnostic canvas compositor, shared by the editor preview and the headless renderer. |
+| `apps/headless` | Drives Chromium and ffmpeg to produce the file. |
+| `apps/mcp` | An MCP server over the whole thing. |
 
 ## Contributing
 
