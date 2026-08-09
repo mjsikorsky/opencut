@@ -1,0 +1,15 @@
+[package]
+name = "opencut-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Canonical OpenCut document model, validation, and JSON Schema export."
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+schemars = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+insta = { version = "1", features = ["json"] }

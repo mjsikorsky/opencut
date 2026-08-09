@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "name": "Untitled",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": { "num": 30, "den": 1 },
+    "background": { "r": 0, "g": 0, "b": 0, "a": 1 }
+  },
+  "assets": [],
+  "tracks": [
+    { "id": "v1", "name": "Video 1", "kind": "video", "clips": [] },
+    { "id": "a1", "name": "Audio 1", "kind": "audio", "clips": [] }
+  ]
+}

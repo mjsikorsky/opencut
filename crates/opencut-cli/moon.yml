@@ -1,0 +1,35 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'rust'
+layer: 'application'
+
+tasks:
+  check:
+    command: 'cargo check -p opencut-cli'
+    inputs: &rust_inputs
+      - 'src/**/*'
+      - 'Cargo.toml'
+      - '/Cargo.toml'
+      - '/Cargo.lock'
+      - '/crates/opencut-core/src/**/*'
+
+  test:
+    command: 'cargo test -p opencut-cli'
+    inputs: *rust_inputs
+
+  build:
+    command: 'cargo build --release -p opencut-cli'
+    inputs: *rust_inputs
+    outputs:
+      - '/target/release/opencut'
+
+  # The JSON Schema in packages/schema is generated, never hand-edited. Run
+  # this after changing the Rust document model; the schema package has a test
+  # that fails if the checked-in copy has drifted.
+  schema:
+    command: 'cargo run --release -p opencut-cli -- schema -o ../../packages/schema/schema/document.schema.json'
+    inputs: *rust_inputs
+    outputs:
+      - '/packages/schema/schema/document.schema.json'
+    options:
+      cache: false

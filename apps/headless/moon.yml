@@ -1,0 +1,30 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'typescript'
+layer: 'application'
+
+dependsOn:
+  - 'schema'
+  - 'renderer'
+
+tasks:
+  test:
+    command: 'bun test'
+    inputs: &ts_inputs
+      - 'src/**/*'
+      - 'tsconfig.json'
+      - 'package.json'
+      - '/packages/schema/src/**/*'
+      - '/packages/renderer/src/**/*'
+
+  typecheck:
+    command: 'bunx tsc --noEmit -p tsconfig.json'
+    inputs: *ts_inputs
+
+  # Chromium is downloaded on demand rather than vendored; run this once per
+  # machine before the first render.
+  install-browser:
+    command: 'bunx playwright install chromium'
+    options:
+      cache: false
+      runInCI: false

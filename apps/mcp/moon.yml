@@ -1,0 +1,36 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'typescript'
+layer: 'application'
+
+dependsOn:
+  - 'schema'
+  - 'headless'
+  - 'opencut-cli'
+
+tasks:
+  # The server shells out to the release binary, so build it first rather than
+  # letting the first tool call fail with a confusing message.
+  dev:
+    command: 'bun run src/index.ts'
+    deps:
+      - 'opencut-cli:build'
+    options:
+      cache: false
+      runInCI: false
+
+  test:
+    command: 'bun test'
+    deps:
+      - 'opencut-cli:build'
+    inputs: &ts_inputs
+      - 'src/**/*'
+      - 'tsconfig.json'
+      - 'package.json'
+      - '/packages/schema/src/**/*'
+    options:
+      cache: false
+
+  typecheck:
+    command: 'bunx tsc --noEmit -p tsconfig.json'
+    inputs: *ts_inputs

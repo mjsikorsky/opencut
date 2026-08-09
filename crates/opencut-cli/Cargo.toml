@@ -1,0 +1,17 @@
+[package]
+name = "opencut-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command line entry point for OpenCut: validate, inspect, and render documents headlessly."
+
+[[bin]]
+name = "opencut"
+path = "src/main.rs"
+
+[dependencies]
+opencut-core = { path = "../opencut-core" }
+anyhow = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

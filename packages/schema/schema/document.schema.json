@@ -1,0 +1,675 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Document",
+  "description": "A complete OpenCut project.",
+  "type": "object",
+  "properties": {
+    "assets": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Asset"
+      }
+    },
+    "canvas": {
+      "default": {
+        "background": {
+          "a": 1.0,
+          "b": 0,
+          "g": 0,
+          "r": 0
+        },
+        "fps": {
+          "den": 1,
+          "num": 30
+        },
+        "height": 1080,
+        "width": 1920
+      },
+      "allOf": [
+        {
+          "$ref": "#/definitions/Canvas"
+        }
+      ]
+    },
+    "duration": {
+      "description": "Explicit output length. When absent the timeline extent is used, which is almost always what you want.",
+      "type": [
+        "number",
+        "null"
+      ],
+      "format": "double"
+    },
+    "name": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tracks": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Track"
+      }
+    },
+    "version": {
+      "description": "Format version. See [`SCHEMA_VERSION`].",
+      "default": 1,
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "Asset": {
+      "description": "A referenced media file.\n\n`src` is resolved relative to the document's base directory when it is not absolute or a URL, so documents stay portable across machines.",
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "src"
+      ],
+      "properties": {
+        "duration": {
+          "description": "Intrinsic duration in seconds, when known. Populated by `opencut probe`.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "has_audio": {
+          "description": "True when the file carries at least one audio stream.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "height": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/AssetKind"
+        },
+        "src": {
+          "type": "string"
+        },
+        "width": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "AssetKind": {
+      "description": "What kind of media an asset points at.",
+      "type": "string",
+      "enum": [
+        "video",
+        "image",
+        "audio"
+      ]
+    },
+    "Canvas": {
+      "description": "Output canvas settings.",
+      "type": "object",
+      "required": [
+        "height",
+        "width"
+      ],
+      "properties": {
+        "background": {
+          "description": "Painted before any track. Also what shows through gaps in the timeline.",
+          "default": {
+            "a": 1.0,
+            "b": 0,
+            "g": 0,
+            "r": 0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Color"
+            }
+          ]
+        },
+        "fps": {
+          "default": {
+            "den": 1,
+            "num": 30
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/FrameRate"
+            }
+          ]
+        },
+        "height": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "width": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Clip": {
+      "description": "A single item on a track.",
+      "type": "object",
+      "required": [
+        "duration",
+        "id",
+        "source",
+        "start"
+      ],
+      "properties": {
+        "audio_fade_in": {
+          "description": "Audio fade in seconds. Independent of the video fades so you can fade a picture without ducking the sound.",
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "audio_fade_out": {
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "duration": {
+          "description": "Length on the timeline, in seconds. For media clips this is the *output* length, so it already accounts for `speed`.",
+          "type": "number",
+          "format": "double"
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Effect"
+          }
+        },
+        "fade_in": {
+          "description": "Linear video fade from black, in seconds.",
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "fade_out": {
+          "description": "Linear video fade to black, in seconds.",
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "fit": {
+          "default": "contain",
+          "allOf": [
+            {
+              "$ref": "#/definitions/Fit"
+            }
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "opacity": {
+          "description": "`0.0`..=`1.0`.",
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        },
+        "source": {
+          "$ref": "#/definitions/ClipSource"
+        },
+        "start": {
+          "description": "Position on the timeline, in seconds.",
+          "type": "number",
+          "format": "double"
+        },
+        "transform": {
+          "default": {
+            "rotation": 0.0,
+            "scale_x": 1.0,
+            "scale_y": 1.0,
+            "x": 0.0,
+            "y": 0.0
+          },
+          "allOf": [
+            {
+              "$ref": "#/definitions/Transform"
+            }
+          ]
+        },
+        "volume": {
+          "description": "Linear gain. Ignored for clips with no audio.",
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClipSource": {
+      "description": "What a clip actually shows or plays.",
+      "oneOf": [
+        {
+          "description": "A slice of a referenced asset.",
+          "type": "object",
+          "required": [
+            "asset",
+            "type"
+          ],
+          "properties": {
+            "asset": {
+              "description": "Id of an entry in [`Document::assets`].",
+              "type": "string"
+            },
+            "in": {
+              "description": "Offset into the asset where playback begins, in seconds.",
+              "default": 0.0,
+              "type": "number",
+              "format": "double"
+            },
+            "speed": {
+              "description": "Playback rate multiplier. `2.0` plays twice as fast.",
+              "default": 1.0,
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "media"
+              ]
+            }
+          }
+        },
+        {
+          "description": "Rendered text.",
+          "type": "object",
+          "required": [
+            "content",
+            "type"
+          ],
+          "properties": {
+            "align": {
+              "default": "center",
+              "allOf": [
+                {
+                  "$ref": "#/definitions/TextAlign"
+                }
+              ]
+            },
+            "color": {
+              "default": {
+                "a": 1.0,
+                "b": 255,
+                "g": 255,
+                "r": 255
+              },
+              "allOf": [
+                {
+                  "$ref": "#/definitions/Color"
+                }
+              ]
+            },
+            "content": {
+              "type": "string"
+            },
+            "font_family": {
+              "default": "Inter, sans-serif",
+              "type": "string"
+            },
+            "font_size": {
+              "description": "Size in pixels, relative to the canvas height at 1080p and scaled proportionally at other resolutions.",
+              "default": 64.0,
+              "type": "number",
+              "format": "double"
+            },
+            "font_weight": {
+              "default": 600,
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "line_height": {
+              "description": "Multiplier on font size.",
+              "default": 1.2,
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "text"
+              ]
+            }
+          }
+        },
+        {
+          "description": "A flat colour fill covering the canvas.",
+          "type": "object",
+          "required": [
+            "color",
+            "type"
+          ],
+          "properties": {
+            "color": {
+              "$ref": "#/definitions/Color"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "solid"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Color": {
+      "description": "An sRGB colour with straight (non-premultiplied) alpha.",
+      "type": "object",
+      "required": [
+        "b",
+        "g",
+        "r"
+      ],
+      "properties": {
+        "a": {
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        },
+        "b": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0.0
+        },
+        "g": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0.0
+        },
+        "r": {
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0.0
+        }
+      },
+      "additionalProperties": false
+    },
+    "Effect": {
+      "description": "A per-clip colour/blur adjustment. Maps onto canvas filters in the renderer, which is why the set is intentionally small and CSS-shaped.",
+      "oneOf": [
+        {
+          "description": "Gaussian blur radius in pixels.",
+          "type": "object",
+          "required": [
+            "radius",
+            "type"
+          ],
+          "properties": {
+            "radius": {
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "blur"
+              ]
+            }
+          }
+        },
+        {
+          "description": "`1.0` is unchanged.",
+          "type": "object",
+          "required": [
+            "amount",
+            "type"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "brightness"
+              ]
+            }
+          }
+        },
+        {
+          "description": "`1.0` is unchanged.",
+          "type": "object",
+          "required": [
+            "amount",
+            "type"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "contrast"
+              ]
+            }
+          }
+        },
+        {
+          "description": "`1.0` is unchanged, `0.0` is greyscale.",
+          "type": "object",
+          "required": [
+            "amount",
+            "type"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "saturate"
+              ]
+            }
+          }
+        },
+        {
+          "description": "`0.0`..=`1.0`.",
+          "type": "object",
+          "required": [
+            "amount",
+            "type"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "format": "double"
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "grayscale"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Fit": {
+      "description": "How a source is fitted into its destination box.",
+      "oneOf": [
+        {
+          "description": "Scale to fit entirely inside, preserving aspect ratio. Letterboxes.",
+          "type": "string",
+          "enum": [
+            "contain"
+          ]
+        },
+        {
+          "description": "Scale to cover the whole box, preserving aspect ratio. Crops.",
+          "type": "string",
+          "enum": [
+            "cover"
+          ]
+        },
+        {
+          "description": "Stretch to exactly fill, ignoring aspect ratio.",
+          "type": "string",
+          "enum": [
+            "fill"
+          ]
+        },
+        {
+          "description": "No scaling at all.",
+          "type": "string",
+          "enum": [
+            "none"
+          ]
+        }
+      ]
+    },
+    "FrameRate": {
+      "description": "A rational frame rate, e.g. `30000/1001` for 29.97 fps.\n\nRationals are used rather than a bare float so that NTSC rates survive serialization without drifting a frame every few minutes.",
+      "type": "object",
+      "required": [
+        "den",
+        "num"
+      ],
+      "properties": {
+        "den": {
+          "description": "Denominator, e.g. `1001`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "num": {
+          "description": "Numerator, e.g. `30000`.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "TextAlign": {
+      "description": "Horizontal text alignment.",
+      "type": "string",
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ]
+    },
+    "Track": {
+      "description": "A lane of clips. Later tracks composite over earlier ones.",
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "clips": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Clip"
+          }
+        },
+        "enabled": {
+          "default": true,
+          "type": "boolean"
+        },
+        "hidden": {
+          "description": "Hidden video tracks are skipped entirely by the renderer.",
+          "default": false,
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/TrackKind"
+        },
+        "muted": {
+          "description": "Muted tracks contribute no audio.",
+          "default": false,
+          "type": "boolean"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TrackKind": {
+      "description": "Whether a track contributes picture or sound.",
+      "type": "string",
+      "enum": [
+        "video",
+        "audio"
+      ]
+    },
+    "Transform": {
+      "description": "Affine placement of a clip on the canvas.\n\nCoordinates are normalised to the canvas: `0,0` is the centre, `x = 0.5` is the right edge. This keeps documents resolution-independent, so the same timeline renders correctly at 1080p and 4K.",
+      "type": "object",
+      "properties": {
+        "rotation": {
+          "description": "Clockwise rotation in degrees.",
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "scale_x": {
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        },
+        "scale_y": {
+          "default": 1.0,
+          "type": "number",
+          "format": "double"
+        },
+        "x": {
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        },
+        "y": {
+          "default": 0.0,
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

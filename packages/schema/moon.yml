@@ -1,0 +1,17 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+language: 'typescript'
+layer: 'library'
+
+tasks:
+  test:
+    command: 'bun test'
+    inputs: &ts_inputs
+      - 'src/**/*'
+      - 'schema/**/*'
+      - 'tsconfig.json'
+      - 'package.json'
+
+  typecheck:
+    command: 'bunx tsc --noEmit -p tsconfig.json'
+    inputs: *ts_inputs

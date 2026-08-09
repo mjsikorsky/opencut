@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "name": "Title card",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": { "num": 30, "den": 1 },
+    "background": { "r": 8, "g": 10, "b": 16, "a": 1 }
+  },
+  "assets": [],
+  "tracks": [
+    {
+      "id": "bg",
+      "name": "Background",
+      "kind": "video",
+      "clips": [
+        {
+          "id": "bg-fill",
+          "start": 0,
+          "duration": 4,
+          "source": {
+            "type": "solid",
+            "color": { "r": 14, "g": 17, "b": 27, "a": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "name": "Title",
+      "kind": "video",
+      "clips": [
+        {
+          "id": "title-text",
+          "start": 0.25,
+          "duration": 3.5,
+          "fade_in": 0.4,
+          "fade_out": 0.6,
+          "transform": { "y": -0.03 },
+          "source": {
+            "type": "text",
+            "content": "OpenCut",
+            "font_size": 132,
+            "font_weight": 700,
+            "color": { "r": 245, "g": 246, "b": 250, "a": 1 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "subtitle",
+      "name": "Subtitle",
+      "kind": "video",
+      "clips": [
+        {
+          "id": "subtitle-text",
+          "start": 0.75,
+          "duration": 3,
+          "fade_in": 0.5,
+          "fade_out": 0.6,
+          "transform": { "y": 0.08 },
+          "source": {
+            "type": "text",
+            "content": "rendered headlessly",
+            "font_size": 42,
+            "font_weight": 400,
+            "color": { "r": 148, "g": 156, "b": 178, "a": 1 }
+          }
+        }
+      ]
+    }
+  ]
+}
